@@ -377,11 +377,6 @@ current = metrics[algorithm]
 # ---------------------------------------------------------------------------
 
 st.title('Экономика 46 городов мира: три метода кластеризации')
-st.caption(
-    f'{cl.ALGORITHMS[algorithm]} · {params_text(algorithm, params)} · '
-    f"признаки: {cl.FEATURE_SPACES[space]['title']} (z-оценки) · "
-    f'показано городов: {int(visible.sum())} из {len(clean)}'
-)
 
 kpi = st.columns(6)
 kpi[0].metric('Городов в анализе', len(clean), delta=f'−{len(dataset.excluded)} с пропусками',
@@ -398,12 +393,43 @@ kpi[4].metric('Davies–Bouldin', fmt(current['Davies–Bouldin']),
 kpi[5].metric('Calinski–Harabasz', fmt(current['Calinski–Harabasz'], 1),
               help='Больше лучше: отношение межгруппового разброса к внутригрупповому.')
 
+st.markdown('''
+<style>
+div[data-testid="stHorizontalBlock"] {
+    align-items: stretch;
+}
+div[data-testid="stHorizontalBlock"] > div[data-testid="column"]:has(
+    > div[data-testid="stVerticalBlock"] > div[data-testid="stVerticalBlockBorderWrapper"]:only-child
+) > div[data-testid="stVerticalBlock"] {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+div[data-testid="stHorizontalBlock"] > div[data-testid="column"]:has(
+    > div[data-testid="stVerticalBlock"] > div[data-testid="stVerticalBlockBorderWrapper"]:only-child
+) > div[data-testid="stVerticalBlock"] > div[data-testid="stVerticalBlockBorderWrapper"] {
+    flex: 1 1 auto;
+}
+div[data-testid="stTabs"] div[data-baseweb="tab-list"] {
+    gap: 0.5rem;
+}
+div[data-testid="stTabs"] button[data-baseweb="tab"] {
+    flex: 1 1 0;
+    justify-content: center;
+    min-height: 3.5rem;
+    padding: 0.75rem 1rem;
+    font-size: 1.15rem;
+    font-weight: 600;
+}
+</style>
+''', unsafe_allow_html=True)
+
 tabs = st.tabs([
-    '📊 Данные',
-    '🧩 Кластеры',
-    '⚖️ Сравнение алгоритмов',
-    '🔎 Интерпретация',
-    '✅ Выводы',
+    'Данные',
+    'Кластеры',
+    'Сравнение алгоритмов',
+    'Интерпретация',
+    'Выводы',
 ])
 
 # ---------------------------------------------------------------------------
@@ -441,8 +467,6 @@ with tabs[0]:
             stats = clean[ALL_FEATURES].describe().T
             stats['skew'] = clean[ALL_FEATURES].skew()
             table(stats.round(2))
-            st.caption('Price и Salary — индексы, у Цюриха 100. Work скошен вправо из-за '
-                       'азиатских и латиноамериканских городов с длинным днем.')
 
     left, right = st.columns([1.4, 1])
     with left:
